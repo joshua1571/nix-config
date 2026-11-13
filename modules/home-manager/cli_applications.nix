@@ -15,7 +15,7 @@
 
   programs = {
     aerc.enable = true;
-    ncspot.enable = true;
+    ncspot.enable = false;
     mpv.enable = true;
     zathura.enable = true;
     bat.enable = true;

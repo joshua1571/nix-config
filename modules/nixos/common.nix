@@ -153,7 +153,6 @@
     usbutils
     xdg-utils
     cifs-utils
-    glances
     lsof
     nftables
     iptables

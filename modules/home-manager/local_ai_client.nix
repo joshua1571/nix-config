@@ -1,10 +1,10 @@
 { pkgs, ... }:
 {
   home.packages = with pkgs; [
-    # Anthropic
+    ### Anthropic
     claude-code
-    # ChatGPT
-    codex
+    ### ChatGPT
+    #codex
 
     #nodejs
 
