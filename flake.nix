@@ -3,9 +3,9 @@
 
   inputs = {
     # Latest stable branch of nixpkgs, used for version rollback
-    # The current latest version is 25.11
+    # The current latest version is 26.11
     nixpkgs = {
-      url = "github:nixos/nixpkgs/nixos-25.11";
+      url = "github:nixos/nixpkgs/nixos-26.11";
     };
 
     nixpkgs-unstable = {
@@ -13,7 +13,7 @@
     };
 
     home-manager = {
-      url = "github:nix-community/home-manager/release-25.11";
+      url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -23,7 +23,7 @@
     };
 
     nixvim = {
-      url = "github:nix-community/nixvim/nixos-25.11";
+      url = "github:nix-community/nixvim/nixos-26.11";
     };
 
     nixvim-unstable = {
@@ -90,18 +90,18 @@
               inherit username;
             };
           in
-          inputs.nixpkgs-unstable.lib.nixosSystem {
+          nixpkgs.lib.nixosSystem {
             inherit system specialArgs;
 
             modules = [
               ./hosts/desktop/default.nix
-              inputs.agenix-unstable.nixosModules.default
-              inputs.home-manager-unstable.nixosModules.home-manager
+              agenix.nixosModules.default
+              home-manager.nixosModules.home-manager
               {
                 home-manager = {
                   useGlobalPkgs = true;
                   useUserPackages = true;
-                  extraSpecialArgs = inputs // specialArgs // { nixvim = inputs.nixvim-unstable; };
+                  extraSpecialArgs = inputs // specialArgs;
                   users.${username} = import ./users/${username}/home/desktop.nix;
                   backupFileExtension = "hm_backup";
                 };
