@@ -1,7 +1,7 @@
 # Nixvim
 
 Neovim is configured via [nixvim](https://github.com/nix-community/nixvim),
-pinned to `nixos-25.11` and following the flake's `nixpkgs`.
+pinned to `nixos-26.11` (stable hosts; `laptop` uses nixvim master) and following the flake's `nixpkgs`.
 
 ## File layout
 

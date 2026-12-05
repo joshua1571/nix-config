@@ -1,5 +1,7 @@
 { config, pkgs, ... }:
 {
+  # No longer fed to services.nextcloud (removed in 26.11), but the homepage
+  # dashboard widget still reads it.
   age.secrets.nextcloud-adminpass = {
     file = ../../secrets/nextcloud-adminpass.age;
     owner = "nextcloud";
@@ -64,7 +66,7 @@
 
   services.nextcloud = {
     enable = true;
-    package = pkgs.nextcloud32;
+    package = pkgs.nextcloud33;
 
     # LAN-only for now. Reach it via http://server or http://<lan-ip>.
     # To move to Tailscale + nginx later: change hostName to the tailnet
@@ -79,9 +81,9 @@
     database.createLocally = true;
     configureRedis = true;
 
+    # adminuser/adminpassFile were removed in NixOS 26.11; the admin account
+    # already exists. For new admins use `nextcloud-occ user:add`.
     config = {
-      adminuser = "admin";
-      adminpassFile = config.age.secrets.nextcloud-adminpass.path;
       dbtype = "pgsql";
     };
 
@@ -128,7 +130,7 @@
     appstoreEnable = true;
     extraAppsEnable = true;
     extraApps = {
-      inherit (pkgs.nextcloud32Packages.apps)
+      inherit (pkgs.nextcloud33Packages.apps)
         contacts
         calendar
         tasks

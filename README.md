@@ -23,8 +23,8 @@ Build a specific host: `sudo nixos-rebuild switch --flake '.#<hostname>'`.
 
 ### Flake
 
-`flake.nix` defines the active `nixosConfigurations`. `laptop`, `desktop`, and
-`server` are all on stable nixpkgs (`nixos-25.11`); `htpc` is commented out
+`flake.nix` defines the active `nixosConfigurations`. `desktop` and
+`server` are on stable nixpkgs (`nixos-26.11`); `laptop` is on `nixos-unstable`; `htpc` is commented out
 pending re-add as an unstable host. Each host receives `specialArgs`
 (`username`, `system`, `inputs`, feature flags) threaded through every module.
 
@@ -85,7 +85,7 @@ To close drift, ask an agent something like:
 
 **Composition**
 - NixOS: see `hosts/laptop/default.nix`
-- Home-manager (`users/jrh/home/laptop.nix`): `common.nix` + `desktop-environment.nix` + `pkgs.moonlight-qt`
+- Home-manager (`users/jrh/home/laptop.nix`): `common.nix` + `desktop-environment.nix` + `herdr.nix` + `pkgs.moonlight-qt`
 
 **Functionality**
 - KDE Plasma, `jrh` user (from `common.nix`)
@@ -117,7 +117,7 @@ To close drift, ask an agent something like:
 
 **Composition**
 - NixOS: see `hosts/desktop/default.nix`
-- Home-manager (`users/jrh/home/desktop.nix`): `common.nix` + `desktop-environment.nix` + `pkgs.ryubing`
+- Home-manager (`users/jrh/home/desktop.nix`): `common.nix` + `desktop-environment.nix` + `herdr.nix` + `pkgs.ryubing`
 
 **Functionality**
 - KDE Plasma
@@ -138,7 +138,7 @@ To close drift, ask an agent something like:
 
 Runs the self-hosted media stack, *arr automation, photo backup, file sharing,
 and a Tailscale-fronted reverse proxy. Bulk and fast storage for the household.
-Uses **stable** nixpkgs (`nixos-25.11`).
+Uses **stable** nixpkgs (`nixos-26.11`).
 
 **Hardware**
 - GPU: integrated, used for Jellyfin transcoding (`hardware.graphics.enable = true`)

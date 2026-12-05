@@ -84,6 +84,11 @@ in
         # $__file{path} tells grafana to read the value from a file at
         # startup, so the secret never lands in the nix store or config.
         admin_password = "$__file{${config.age.secrets.grafana-admin-password.path}}";
+        # NixOS 26.05 dropped the default secret_key. This is Grafana's old
+        # built-in default, pinned so secrets already encrypted in the DB
+        # keep decrypting. Rotating needs a re-encrypt tool; see the
+        # 26.05 release notes.
+        secret_key = "SW2YcwTIb9zpOOhoPsMm";
       };
 
       # OIDC via Authelia. Endpoints + client_secret injected at runtime

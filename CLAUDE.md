@@ -24,7 +24,7 @@ Hosts: `laptop`, `desktop`, `server`, `htpc`
 
 ### Flake structure
 
-`flake.nix` is the entry point. It defines four `nixosConfigurations` (`laptop`, `desktop`, `server`, `htpc`). The server uses stable nixpkgs (`nixos-25.11`); all other hosts use `nixos-unstable`. Each host receives a set of `specialArgs` (`username`, `system`, `inputs`, and feature flags) threaded through to every module.
+`flake.nix` is the entry point. It defines four `nixosConfigurations` (`laptop`, `desktop`, `server`, `htpc`). `desktop` and `server` use stable nixpkgs (`nixos-26.11`); `laptop` uses `nixos-unstable`. Each host receives a set of `specialArgs` (`username`, `system`, `inputs`, and feature flags) threaded through to every module.
 
 Feature flags passed via `specialArgs`:
 - `desktop-environment` — enables KDE, browser, graphical apps
