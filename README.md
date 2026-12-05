@@ -85,7 +85,7 @@ To close drift, ask an agent something like:
 
 **Composition**
 - NixOS: see `hosts/laptop/default.nix`
-- Home-manager (`users/jrh/home/laptop.nix`): `common.nix` + `desktop-environment.nix` + `pkgs.moonlight-qt`
+- Home-manager (`users/jrh/home/laptop.nix`): `common.nix` + `desktop-environment.nix` + `herdr.nix` + `pkgs.moonlight-qt`
 
 **Functionality**
 - KDE Plasma, `jrh` user (from `common.nix`)
@@ -117,7 +117,7 @@ To close drift, ask an agent something like:
 
 **Composition**
 - NixOS: see `hosts/desktop/default.nix`
-- Home-manager (`users/jrh/home/desktop.nix`): `common.nix` + `desktop-environment.nix` + `pkgs.ryubing`
+- Home-manager (`users/jrh/home/desktop.nix`): `common.nix` + `desktop-environment.nix` + `herdr.nix` + `pkgs.ryubing`
 
 **Functionality**
 - KDE Plasma
