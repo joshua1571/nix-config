@@ -35,6 +35,23 @@ in
 
       # Forward the agent between all hosts (chains through nested sessions).
       "Host laptop desktop server admin".ForwardAgent = true;
+
+      # Full hostnames: desktop is on the tailnet; admin and the nodes are
+      # only reachable via the homelab DNS. Those three have no `jrh`
+      # account, so log in as jrhassistant.
+      "Host desktop".HostName = "desktop.tailf337.ts.net";
+      "Host admin" = {
+        HostName = "admin.homelab.internal";
+        User = "jrhassistant";
+      };
+      "Host node1" = {
+        HostName = "node1.homelab.internal";
+        User = "jrhassistant";
+      };
+      "Host node2" = {
+        HostName = "node2.homelab.internal";
+        User = "jrhassistant";
+      };
     };
   }
   // lib.optionalAttrs (!hasSettings) {
@@ -61,6 +78,21 @@ in
       # Forward the agent between all hosts (chains through nested sessions).
       Host laptop desktop server admin
         ForwardAgent yes
+
+      # Full hostnames: desktop is on the tailnet; admin and the nodes are
+      # only reachable via the homelab DNS. Those three have no `jrh`
+      # account, so log in as jrhassistant.
+      Host desktop
+        HostName desktop.tailf337.ts.net
+      Host admin
+        HostName admin.homelab.internal
+        User jrhassistant
+      Host node1
+        HostName node1.homelab.internal
+        User jrhassistant
+      Host node2
+        HostName node2.homelab.internal
+        User jrhassistant
     '';
   };
 }
