@@ -9,6 +9,9 @@
   users.users.${username} = {
     isNormalUser = true;
     description = username;
+    # Start user services (e.g. the Rex server) at boot and keep them running
+    # while logged out.
+    linger = true;
     extraGroups = [
       "networkmanager"
       "wheel"

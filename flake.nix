@@ -40,6 +40,12 @@
       inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
 
+    # Rex terminal multiplexer (Superlogical). Packages the release binary;
+    # update with `nix flake update rex`.
+    rex = {
+      url = "https://pkgs.superlogical.com/rex/nix/stable.tar.gz";
+    };
+
   };
 
   outputs =

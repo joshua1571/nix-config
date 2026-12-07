@@ -39,7 +39,7 @@ Feature flags:
   `common.nix` (user account, nix settings, firewall off, base packages,
   tailscale, fonts).
 - **Home-manager modules** (`modules/home-manager/`) — user-level. All hosts
-  get the base set (bash, git, nixvim, tmux, cli tools); desktop hosts add
+  get the base set (bash, git, nixvim, tmux, cli tools, rex server); desktop hosts add
   browser, KDE, graphical apps, and terminal via `lib.optionals
   desktop-environment`.
 - **Host configs** (`hosts/<name>/default.nix`) — compose modules for that
