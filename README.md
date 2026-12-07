@@ -48,7 +48,7 @@ Feature flags:
 | User | Hosts | Purpose |
 |---|---|---|
 | `jrh` | laptop, desktop (later the Mac mini); server until its SMB / storage / Syncthing ownership moves | Personal login. Defined in `modules/nixos/primary_user.nix`, home in `users/jrh/home/`. |
-| `jrhassistant` | every host | Agent account: agents log in over SSH / Rex to build and update the host. Defined in `common.nix`; home in `users/jrhassistant/home.nix` (bash, ssh, git, Rex server, lingering). |
+| `jrhassistant` | every host | Agent account: agents log in over SSH / Rex to build and update the host. Defined in `common.nix`; home in `users/jrhassistant/home.nix` (bash, ssh, git, Rex server, lingering). Own SSH key (`~/.ssh/id_jrhassistant`) so it can be revoked independently. Passwordless sudo for `nixos-rebuild` only; other sudo needs a password. |
 | `localadmin` | admin | Break-glass local account kept from the original install; last resort only. |
 - **Host configs** (`hosts/<name>/default.nix`) — compose modules for that
   machine. Minimal host-specific settings + an `imports` list.

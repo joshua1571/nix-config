@@ -12,15 +12,34 @@
     # Keep the Rex server user service running while logged out.
     linger = true;
     extraGroups = [ "wheel" ];
+    # Dedicated key (~/.ssh/id_jrhassistant), separate from jrh's, so agent
+    # access can be revoked by removing just this line.
     openssh.authorizedKeys.keys = [
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOwhzK5oGO51sxxR/iCew1sobIEdVwf0PWw55D9+WMSg jrhassistant@macmini.local"
     ];
   };
 
-  security.sudo.extraConfig = ''
-    Defaults timestamp_timeout=60
-    Defaults timestamp_type=global
-  '';
+  security.sudo = {
+    extraConfig = ''
+      Defaults timestamp_timeout=60
+      Defaults timestamp_type=global
+    '';
+
+    # Agents may rebuild the host without a password; everything else still
+    # needs one. Expand this list as needed. Note: nixos-rebuild can activate
+    # any configuration, so this is effectively root for jrhassistant.
+    extraRules = [
+      {
+        users = [ "jrhassistant" ];
+        commands = [
+          {
+            command = "/run/current-system/sw/bin/nixos-rebuild";
+            options = [ "NOPASSWD" ];
+          }
+        ];
+      }
+    ];
+  };
 
   # customise /etc/nix/nix.conf declaratively via `nix.settings`
   nix.settings = {
