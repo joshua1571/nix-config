@@ -182,6 +182,66 @@
               }
             ];
           };
+
+        node1 =
+          let
+            # No personal `jrh` account here; agents log in as jrhassistant.
+            username = "jrhassistant";
+            system = "x86_64-linux";
+            specialArgs = {
+              inherit system;
+              inherit inputs;
+              inherit username;
+            };
+          in
+          nixpkgs.lib.nixosSystem {
+            inherit system specialArgs;
+
+            modules = [
+              ./hosts/node1/default.nix
+              agenix.nixosModules.default
+              home-manager.nixosModules.home-manager
+              {
+                home-manager = {
+                  useGlobalPkgs = true;
+                  useUserPackages = true;
+                  extraSpecialArgs = inputs // specialArgs;
+                  users.jrhassistant = import ./users/jrhassistant/home.nix;
+                  backupFileExtension = "hm_backup";
+                };
+              }
+            ];
+          };
+
+        node2 =
+          let
+            # No personal `jrh` account here; agents log in as jrhassistant.
+            username = "jrhassistant";
+            system = "x86_64-linux";
+            specialArgs = {
+              inherit system;
+              inherit inputs;
+              inherit username;
+            };
+          in
+          nixpkgs.lib.nixosSystem {
+            inherit system specialArgs;
+
+            modules = [
+              ./hosts/node2/default.nix
+              agenix.nixosModules.default
+              home-manager.nixosModules.home-manager
+              {
+                home-manager = {
+                  useGlobalPkgs = true;
+                  useUserPackages = true;
+                  extraSpecialArgs = inputs // specialArgs;
+                  users.jrhassistant = import ./users/jrhassistant/home.nix;
+                  backupFileExtension = "hm_backup";
+                };
+              }
+            ];
+          };
       };
     };
 }

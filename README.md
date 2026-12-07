@@ -1,6 +1,6 @@
 # nix-config
 
-NixOS + home-manager flake for four hosts: `laptop`, `desktop`, `server`, `admin`.
+NixOS + home-manager flake for six hosts: `laptop`, `desktop`, `server`, `admin`, `node1`, `node2`.
 
 ## Commands
 
@@ -23,8 +23,8 @@ Build a specific host: `sudo nixos-rebuild switch --flake '.#<hostname>'`.
 
 ### Flake
 
-`flake.nix` defines the active `nixosConfigurations`. `desktop`,
-`server` and `admin` are on stable nixpkgs (`nixos-26.11`); `laptop` is on `nixos-unstable`. Each host receives `specialArgs`
+`flake.nix` defines the active `nixosConfigurations`. All hosts but
+`laptop` are on stable nixpkgs (`nixos-26.11`); `laptop` is on `nixos-unstable`. Each host receives `specialArgs`
 (`username`, `system`, `inputs`, feature flags) threaded through every module.
 
 Feature flags:
@@ -48,7 +48,7 @@ Feature flags:
 |---|---|---|
 | `jrh` | laptop, desktop (later the Mac mini); server until its SMB / storage / Syncthing ownership moves | Personal login. Defined in `modules/nixos/primary_user.nix`, home in `users/jrh/home/`. |
 | `jrhassistant` | every host | Agent account: agents log in over SSH / Rex to build and update the host. Defined in `common.nix`; home in `users/jrhassistant/home.nix` (bash, ssh, git, Rex server, lingering). Own SSH key (`~/.ssh/id_jrhassistant`) so it can be revoked independently. Not in `wheel`: no sudo, not a trusted Nix user; may start `nixos-upgrade.service` and read the journal. |
-| `localadmin` | admin | Break-glass local account kept from the original install; last resort only. SSH only with its own key (`~/.ssh/id_localadmin`), used by `just deploy admin`. |
+| `localadmin` | admin, node1, node2 | Break-glass local account kept from the original install; last resort only. SSH only with its own key (`~/.ssh/id_localadmin`, shared across these hosts), used by `just deploy <host>`. |
 - **Host configs** (`hosts/<name>/default.nix`) — compose modules for that
   machine. Minimal host-specific settings + an `imports` list.
 
@@ -270,5 +270,29 @@ hypervisor, bridge and tooling those VMs run on.
 (plus DHCP), gateway/DNS `10.0.10.1`, domain `homelab.internal`.
 Open ports: TCP 22 (SSH), 16509 (libvirtd), 3000 (netboot.xyz UI),
 8080 (netboot.xyz assets); UDP 69 (TFTP).
+
+**Secrets** — none directly.
+
+---
+
+### `node1` / `node2` — bare homelab nodes
+
+Two identical headless boxes, currently a minimal base (no services yet).
+Uses **stable** nixpkgs (`nixos-26.11`).
+
+**Hardware**
+- CPU: Intel (`kvm-intel`, microcode updates)
+- Storage: ext4 root (`/dev/disk/by-label/root`), vfat ESP (`/dev/disk/by-label/boot`)
+
+**Composition**
+- NixOS: see `hosts/node1/default.nix`, `hosts/node2/default.nix` (`common.nix`, `auto_upgrade.nix`, `openssh_server.nix`, `agenix.nix`)
+- Home-manager: `jrhassistant` only (`users/jrhassistant/home.nix`); no `jrh` account on these hosts
+
+**Functionality**
+- `jrhassistant` is the host's user (`username` specialArg) with a Rex server; pull-based deploys from `main` via `nixos-upgrade`
+- `localadmin` break-glass account kept from the original install (wheel); last resort only
+- SSH server, Tailscale
+
+**Networking** — NetworkManager, DHCP. Open ports: TCP 22 (SSH).
 
 **Secrets** — none directly.
