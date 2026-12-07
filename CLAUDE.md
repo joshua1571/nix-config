@@ -18,13 +18,13 @@ All commands are run via `just` from the repo root:
 | `just repl` | Open a nix repl scoped to the flake |
 
 To build a specific host: `sudo nixos-rebuild switch --flake '.#<hostname>'`
-Hosts: `laptop`, `desktop`, `server`, `admin`
+Hosts: `laptop`, `desktop`, `server`, `admin`, `node1`, `node2`
 
 ## Architecture
 
 ### Flake structure
 
-`flake.nix` is the entry point. It defines `nixosConfigurations` for `laptop`, `desktop`, `server`, `admin`. `desktop`, `server` and `admin` use stable nixpkgs (`nixos-26.11`); `laptop` uses `nixos-unstable`. Each host receives a set of `specialArgs` (`username`, `system`, `inputs`, and feature flags) threaded through to every module.
+`flake.nix` is the entry point. It defines `nixosConfigurations` for `laptop`, `desktop`, `server`, `admin`, `node1`, `node2`. All but `laptop` use stable nixpkgs (`nixos-26.11`); `laptop` uses `nixos-unstable`. Each host receives a set of `specialArgs` (`username`, `system`, `inputs`, and feature flags) threaded through to every module.
 
 Feature flags passed via `specialArgs`:
 - `desktop-environment` — enables KDE, browser, graphical apps
@@ -33,7 +33,7 @@ Feature flags passed via `specialArgs`:
 
 ### Module layers
 
-**NixOS modules** (`modules/nixos/`) are system-level and imported directly into host configs. Every host imports `common.nix` (`jrhassistant` agent account, nix settings, firewall, base packages, tailscale, fonts). The personal `jrh` account lives in `primary_user.nix` and is imported only by laptop, desktop and (for now) server; `admin` has no `jrh` and sets `username = "jrhassistant"`.
+**NixOS modules** (`modules/nixos/`) are system-level and imported directly into host configs. Every host imports `common.nix` (`jrhassistant` agent account, nix settings, firewall, base packages, tailscale, fonts). The personal `jrh` account lives in `primary_user.nix` and is imported only by laptop, desktop and (for now) server; `admin`, `node1` and `node2` have no `jrh` and set `username = "jrhassistant"`.
 
 **Home-manager modules** (`modules/home-manager/`) are user-level. `jrh` gets the base set (bash, git, nixvim, tmux, cli tools, rex server). Every host also gets `users/jrhassistant/home.nix` (bash, ssh, git, rex server) so agents can connect via Rex. Desktop hosts additionally get browser, KDE, graphical apps, and terminal via `lib.optionals desktop-environment`.
 

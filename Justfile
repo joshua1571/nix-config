@@ -26,7 +26,8 @@ build:
 # a host, to bootstrap one, or when auto-upgrade is broken.
 #
 # Logs in as a human account (agents never deploy this way): `localadmin` on
-# admin (no jrh there, uses ~/.ssh/id_localadmin), `jrh` everywhere else.
+# admin and the nodes (no jrh there, uses ~/.ssh/id_localadmin), `jrh`
+# everywhere else.
 # Override with a second argument, e.g. `just deploy server someuser`.
 # Builds on the target and prompts for that user's sudo password.
 
@@ -36,7 +37,7 @@ nixos_rebuild := if os() == "linux" { "nixos-rebuild" } else { "nix run --inputs
 
 # Deploy a remote host over SSH (builds on the target). Usage: just deploy server [USER]
 [group ('build')]
-deploy HOST USER=(if HOST == "admin" { "localadmin" } else { "jrh" }):
+deploy HOST USER=(if HOST =~ '^(admin|node[0-9]+)$' { "localadmin" } else { "jrh" }):
   NIX_SSHOPTS="{{ if USER == "localadmin" { "-i $HOME/.ssh/id_localadmin -o IdentitiesOnly=yes" } else { "" } }}" \
     {{nixos_rebuild}} switch --flake '.#{{HOST}}' \
       --target-host {{USER}}@{{HOST}} \
@@ -46,7 +47,7 @@ deploy HOST USER=(if HOST == "admin" { "localadmin" } else { "jrh" }):
 
 # Dry-run a remote deploy (build + activation script only, no switch). Usage: just deploy-dry server [USER]
 [group ('build')]
-deploy-dry HOST USER=(if HOST == "admin" { "localadmin" } else { "jrh" }):
+deploy-dry HOST USER=(if HOST =~ '^(admin|node[0-9]+)$' { "localadmin" } else { "jrh" }):
   NIX_SSHOPTS="{{ if USER == "localadmin" { "-i $HOME/.ssh/id_localadmin -o IdentitiesOnly=yes" } else { "" } }}" \
     {{nixos_rebuild}} dry-activate --flake '.#{{HOST}}' \
       --target-host {{USER}}@{{HOST}} \
@@ -60,6 +61,8 @@ deploy-all:
   just deploy desktop
   just deploy server
   just deploy admin
+  just deploy node1
+  just deploy node2
 
 # Attempt to build flake for all configurations
 [group('checks')]
