@@ -50,7 +50,6 @@ deploy-dry HOST:
 deploy-all:
   just deploy desktop
   just deploy server
-  just deploy htpc
 
 # Attempt to build flake for all configurations
 [group('checks')]

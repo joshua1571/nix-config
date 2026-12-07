@@ -1,6 +1,6 @@
 # nix-config
 
-NixOS + home-manager flake for five hosts: `laptop`, `desktop`, `server`, `admin`, `htpc`.
+NixOS + home-manager flake for four hosts: `laptop`, `desktop`, `server`, `admin`.
 
 ## Commands
 
@@ -24,8 +24,7 @@ Build a specific host: `sudo nixos-rebuild switch --flake '.#<hostname>'`.
 ### Flake
 
 `flake.nix` defines the active `nixosConfigurations`. `desktop`,
-`server` and `admin` are on stable nixpkgs (`nixos-26.11`); `laptop` is on `nixos-unstable`; `htpc` is commented out
-pending re-add as an unstable host. Each host receives `specialArgs`
+`server` and `admin` are on stable nixpkgs (`nixos-26.11`); `laptop` is on `nixos-unstable`. Each host receives `specialArgs`
 (`username`, `system`, `inputs`, feature flags) threaded through every module.
 
 Feature flags:
@@ -271,33 +270,5 @@ hypervisor, bridge and tooling those VMs run on.
 (plus DHCP), gateway/DNS `10.0.10.1`, domain `homelab.internal`.
 Open ports: TCP 22 (SSH), 16509 (libvirtd), 3000 (netboot.xyz UI),
 8080 (netboot.xyz assets); UDP 69 (TFTP).
-
-**Secrets** — none directly.
-
----
-
-### `htpc` — living-room media client (Intel QSV)
-
-Plays media from `server` (Jellyfin / SMB), hardware-accelerated via Intel iGPU.
-
-**Hardware**
-- GPU: Intel integrated. Userspace: `intel-media-driver` (VA-API / iHD),
-  `vpl-gpu-rt` (oneVPL / QSV runtime). X driver: `modesetting`.
-- Bluetooth: on, powers up at boot
-- Input: libinput (in case of trackpad-equipped remote)
-- Kernel: `linuxPackages_latest`
-- Boot quirk: `initrd.systemd.tpm2.enable = false` (TPM2-in-initrd broke boot; leave off unless re-tested)
-
-**Composition**
-- NixOS: see `hosts/htpc/default.nix`
-- Home-manager (`users/jrh/home/htpc.nix`): `common.nix` + `desktop-environment.nix`
-
-**Functionality**
-- KDE Plasma (couch-friendly)
-- Hardware video acceleration (VA-API + QSV) — required for smooth 4K / HEVC from Jellyfin
-- SMB **client** (mounts `server` shares)
-- SSH server, GnuPG agent, Tailscale
-
-**Networking** — Tailscale client; LAN port 22 (SSH).
 
 **Secrets** — none directly.
