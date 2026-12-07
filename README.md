@@ -1,6 +1,6 @@
 # nix-config
 
-NixOS + home-manager flake for four hosts: `laptop`, `desktop`, `server`, `htpc`.
+NixOS + home-manager flake for four hosts: `laptop`, `desktop`, `server`, `admin`.
 
 ## Commands
 
@@ -23,9 +23,8 @@ Build a specific host: `sudo nixos-rebuild switch --flake '.#<hostname>'`.
 
 ### Flake
 
-`flake.nix` defines the active `nixosConfigurations`. `desktop` and
-`server` are on stable nixpkgs (`nixos-26.11`); `laptop` is on `nixos-unstable`; `htpc` is commented out
-pending re-add as an unstable host. Each host receives `specialArgs`
+`flake.nix` defines the active `nixosConfigurations`. `desktop`,
+`server` and `admin` are on stable nixpkgs (`nixos-26.11`); `laptop` is on `nixos-unstable`. Each host receives `specialArgs`
 (`username`, `system`, `inputs`, feature flags) threaded through every module.
 
 Feature flags:
@@ -36,14 +35,34 @@ Feature flags:
 ### Module layers
 
 - **NixOS modules** (`modules/nixos/`) — system-level. Every host imports
-  `common.nix` (user account, nix settings, firewall off, base packages,
-  tailscale, fonts).
-- **Home-manager modules** (`modules/home-manager/`) — user-level. All hosts
-  get the base set (bash, git, nixvim, tmux, cli tools, rex server); desktop hosts add
+  `common.nix` (`jrhassistant` agent account, nix settings, firewall, base
+  packages, tailscale, fonts).
+- **Home-manager modules** (`modules/home-manager/`) — user-level. `jrh` gets
+  the base set (bash, git, nixvim, tmux, cli tools, rex server); desktop hosts add
   browser, KDE, graphical apps, and terminal via `lib.optionals
   desktop-environment`.
+
+### Users
+
+| User | Hosts | Purpose |
+|---|---|---|
+| `jrh` | laptop, desktop (later the Mac mini); server until its SMB / storage / Syncthing ownership moves | Personal login. Defined in `modules/nixos/primary_user.nix`, home in `users/jrh/home/`. |
+| `jrhassistant` | every host | Agent account: agents log in over SSH / Rex to build and update the host. Defined in `common.nix`; home in `users/jrhassistant/home.nix` (bash, ssh, git, Rex server, lingering). Own SSH key (`~/.ssh/id_jrhassistant`) so it can be revoked independently. Not in `wheel`: no sudo, not a trusted Nix user; may start `nixos-upgrade.service` and read the journal. |
+| `localadmin` | admin | Break-glass local account kept from the original install; last resort only. SSH only with its own key (`~/.ssh/id_localadmin`), used by `just deploy admin`. |
 - **Host configs** (`hosts/<name>/default.nix`) — compose modules for that
   machine. Minimal host-specific settings + an `imports` list.
+
+### Deploys (agents)
+
+Hosts are pull-based (`modules/nixos/auto_upgrade.nix`): `nixos-upgrade.service`
+switches to `github:joshua1571/nix-config#<hostname>` (i.e. `main`) daily at
+04:00 (+ up to 45 min jitter, catch-up after sleep) and never reboots.
+
+Agent workflow as `jrhassistant`:
+1. `nixos-rebuild build --flake .#<host>` in its own clone (no root needed).
+2. Push a branch and open a PR; a human reviews and merges.
+3. `systemctl start nixos-upgrade.service` to apply `main` now (allowed by a
+   polkit rule; start only). Check with `journalctl -u nixos-upgrade`.
 
 ### Secrets (agenix)
 
@@ -88,7 +107,7 @@ To close drift, ask an agent something like:
 - Home-manager (`users/jrh/home/laptop.nix`): `common.nix` + `desktop-environment.nix` + `herdr.nix` + `pkgs.moonlight-qt`
 
 **Functionality**
-- KDE Plasma, `jrh` user (from `common.nix`)
+- KDE Plasma, `jrh` user (from `primary_user.nix`)
 - SSH server, GnuPG agent, OBS Studio
 - SMB **client** (mounts `server` shares)
 - Game-streaming client (receives from `desktop`)
@@ -218,28 +237,38 @@ do **not** add these datasets to `hardware-configuration.nix`.
 
 ---
 
-### `htpc` — living-room media client (Intel QSV)
+### `admin` — homelab admin / hypervisor / PXE host
 
-Plays media from `server` (Jellyfin / SMB), hardware-accelerated via Intel iGPU.
+Headless management box on the homelab LAN: runs libvirt VMs bridged onto the
+LAN, serves netboot.xyz for PXE installs, and holds the IaC tooling (OpenTofu,
+Ansible) used to provision the rest of the lab. Uses **stable** nixpkgs (`nixos-26.11`).
+
+VM definitions are **not** in this repo: they live in a separate OpenTofu repo
+(planned CI/CD: plan on PR, apply on merge). This flake only provides the
+hypervisor, bridge and tooling those VMs run on.
 
 **Hardware**
-- GPU: Intel integrated. Userspace: `intel-media-driver` (VA-API / iHD),
-  `vpl-gpu-rt` (oneVPL / QSV runtime). X driver: `modesetting`.
-- Bluetooth: on, powers up at boot
-- Input: libinput (in case of trackpad-equipped remote)
-- Kernel: `linuxPackages_latest`
-- Boot quirk: `initrd.systemd.tpm2.enable = false` (TPM2-in-initrd broke boot; leave off unless re-tested)
+- CPU: Intel (`kvm-intel`, microcode updates)
+- Storage: ext4 root (`/dev/disk/by-label/root`), vfat ESP (`/dev/disk/by-label/boot`)
+- Wired: `eno1`, enslaved to bridge `br0`
 
 **Composition**
-- NixOS: see `hosts/htpc/default.nix`
-- Home-manager (`users/jrh/home/htpc.nix`): `common.nix` + `desktop-environment.nix`
+- NixOS: see `hosts/admin/default.nix` (`virtualization_host.nix`, `netbootxyz.nix`)
+- Home-manager: `jrhassistant` only (`users/jrhassistant/home.nix`); no `jrh` account on this host
 
 **Functionality**
-- KDE Plasma (couch-friendly)
-- Hardware video acceleration (VA-API + QSV) — required for smooth 4K / HEVC from Jellyfin
-- SMB **client** (mounts `server` shares)
-- SSH server, GnuPG agent, Tailscale
+- libvirt/QEMU hypervisor (swtpm, SPICE USB redirection, VMs not run as root);
+  VMs attach to `br0` (or `virbr0`). VM images in `/var/lib/libvirt/vms`.
+- netboot.xyz OCI container (state in `/var/lib/netbootxyz/{config,assets}`)
+- IaC tooling: opentofu, ansible, ansible-lint, sshpass, jq, yq-go,
+  cdrtools/xorriso (cloud-init ISOs)
+- `jrhassistant` is the host's user (`username` specialArg) with a Rex server, but **not** in libvirtd/kvm: libvirt access is root-equivalent, so agents manage VMs only through merged config (applied by `nixos-upgrade`). Humans in libvirtd/kvm: `localadmin` here, and `jrh` on any host running libvirt.
+- `localadmin` break-glass account kept from the original install (wheel, libvirtd, kvm); last resort only
+- SSH server, Tailscale
 
-**Networking** — Tailscale client; LAN port 22 (SSH).
+**Networking** — systemd-networkd; `br0` on `eno1` with static `10.0.10.10/24`
+(plus DHCP), gateway/DNS `10.0.10.1`, domain `homelab.internal`.
+Open ports: TCP 22 (SSH), 16509 (libvirtd), 3000 (netboot.xyz UI),
+8080 (netboot.xyz assets); UDP 69 (TFTP).
 
 **Secrets** — none directly.

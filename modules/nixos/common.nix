@@ -1,30 +1,22 @@
 {
   pkgs,
   lib,
-  username,
   ...
 }:
 {
-  # Define a user account. Don’t forget to set a password with ‘passwd’.
-  users.users.${username} = {
-    isNormalUser = true;
-    description = username;
-    # Start user services (e.g. the Rex server) at boot and keep them running
-    # while logged out.
-    linger = true;
-    extraGroups = [
-      "networkmanager"
-      "wheel"
-      "input"
-    ];
-    openssh.authorizedKeys.keys = [
-      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKiRLsg3qCuqZDOa9NRhagjAzkSy2P5bGaDgN2+R4eZl jrh"
-    ];
-  };
-
+  # Agent account present on every host. Agents log in as this user (via SSH /
+  # Rex), build changes unprivileged, and trigger nixos-upgrade.service to
+  # apply what is merged on main (see auto_upgrade.nix). Deliberately not in
+  # `wheel`: no sudo and not a trusted Nix user. Its home-manager config,
+  # including the Rex server, lives in users/jrhassistant/home.nix.
   users.users.jrhassistant = {
     isNormalUser = true;
-    extraGroups = [ "wheel" ];
+    # Keep the Rex server user service running while logged out.
+    linger = true;
+    # Read-only access to the journal, e.g. `journalctl -u nixos-upgrade`.
+    extraGroups = [ "systemd-journal" ];
+    # Dedicated key (~/.ssh/id_jrhassistant), separate from jrh's, so agent
+    # access can be revoked by removing just this line.
     openssh.authorizedKeys.keys = [
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOwhzK5oGO51sxxR/iCew1sobIEdVwf0PWw55D9+WMSg jrhassistant@macmini.local"
     ];

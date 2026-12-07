@@ -22,6 +22,7 @@ let
     "nginx"
     "netdata"
     "gatus"
+    "nixos-upgrade"
     "ntfy-sh"
     "postgresql"
     "redis-immich"

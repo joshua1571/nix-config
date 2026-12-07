@@ -79,7 +79,10 @@
                   useGlobalPkgs = true;
                   useUserPackages = true;
                   extraSpecialArgs = inputs // specialArgs // { nixvim = inputs.nixvim-unstable; };
-                  users.${username} = import ./users/${username}/home/laptop.nix;
+                  users = {
+                    ${username} = import ./users/${username}/home/laptop.nix;
+                    jrhassistant = import ./users/jrhassistant/home.nix;
+                  };
                   backupFileExtension = "hm_backup";
                 };
               }
@@ -108,7 +111,10 @@
                   useGlobalPkgs = true;
                   useUserPackages = true;
                   extraSpecialArgs = inputs // specialArgs;
-                  users.${username} = import ./users/${username}/home/desktop.nix;
+                  users = {
+                    ${username} = import ./users/${username}/home/desktop.nix;
+                    jrhassistant = import ./users/jrhassistant/home.nix;
+                  };
                   backupFileExtension = "hm_backup";
                 };
               }
@@ -137,42 +143,45 @@
                   useGlobalPkgs = true;
                   useUserPackages = true;
                   extraSpecialArgs = inputs // specialArgs;
-                  users.${username} = import ./users/${username}/home/server.nix;
+                  users = {
+                    ${username} = import ./users/${username}/home/server.nix;
+                    jrhassistant = import ./users/jrhassistant/home.nix;
+                  };
                   backupFileExtension = "hm_backup";
                 };
               }
             ];
           };
 
-        # Original host was removed. May change this to the new htpc host which is a mac mini
-        #htpc =
-        #  let
-        #    username = "jrh";
-        #    system = "x86_64-linux";
-        #    specialArgs = {
-        #      inherit inputs;
-        #      inherit system;
-        #      inherit username;
-        #    };
-        #  in
-        #  nixpkgs-unstable.lib.nixosSystem {
-        #    inherit system specialArgs;
+        admin =
+          let
+            # No personal `jrh` account here; agents log in as jrhassistant.
+            username = "jrhassistant";
+            system = "x86_64-linux";
+            specialArgs = {
+              inherit system;
+              inherit inputs;
+              inherit username;
+            };
+          in
+          nixpkgs.lib.nixosSystem {
+            inherit system specialArgs;
 
-        #    modules = [
-        #      ./hosts/htpc/default.nix
-        #      agenix-unstable.nixosModules.default
-        #      home-manager-unstable.nixosModules.home-manager
-        #      {
-        #        home-manager = {
-        #          useGlobalPkgs = true;
-        #          useUserPackages = true;
-        #          extraSpecialArgs = inputs // specialArgs;
-        #          users.${username} = import ./users/${username}/home/htpc.nix;
-        #          backupFileExtension = "hm_backup";
-        #        };
-        #      }
-        #    ];
-        #  };
+            modules = [
+              ./hosts/admin/default.nix
+              agenix.nixosModules.default
+              home-manager.nixosModules.home-manager
+              {
+                home-manager = {
+                  useGlobalPkgs = true;
+                  useUserPackages = true;
+                  extraSpecialArgs = inputs // specialArgs;
+                  users.jrhassistant = import ./users/jrhassistant/home.nix;
+                  backupFileExtension = "hm_backup";
+                };
+              }
+            ];
+          };
       };
     };
 }

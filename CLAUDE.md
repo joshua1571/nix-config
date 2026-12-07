@@ -18,13 +18,13 @@ All commands are run via `just` from the repo root:
 | `just repl` | Open a nix repl scoped to the flake |
 
 To build a specific host: `sudo nixos-rebuild switch --flake '.#<hostname>'`
-Hosts: `laptop`, `desktop`, `server`, `htpc`
+Hosts: `laptop`, `desktop`, `server`, `admin`
 
 ## Architecture
 
 ### Flake structure
 
-`flake.nix` is the entry point. It defines four `nixosConfigurations` (`laptop`, `desktop`, `server`, `htpc`). `desktop` and `server` use stable nixpkgs (`nixos-26.11`); `laptop` uses `nixos-unstable`. Each host receives a set of `specialArgs` (`username`, `system`, `inputs`, and feature flags) threaded through to every module.
+`flake.nix` is the entry point. It defines `nixosConfigurations` for `laptop`, `desktop`, `server`, `admin`. `desktop`, `server` and `admin` use stable nixpkgs (`nixos-26.11`); `laptop` uses `nixos-unstable`. Each host receives a set of `specialArgs` (`username`, `system`, `inputs`, and feature flags) threaded through to every module.
 
 Feature flags passed via `specialArgs`:
 - `desktop-environment` — enables KDE, browser, graphical apps
@@ -33,15 +33,19 @@ Feature flags passed via `specialArgs`:
 
 ### Module layers
 
-**NixOS modules** (`modules/nixos/`) are system-level and imported directly into host configs. Every host imports `common.nix` (user account, nix settings, firewall off, base packages, tailscale, fonts).
+**NixOS modules** (`modules/nixos/`) are system-level and imported directly into host configs. Every host imports `common.nix` (`jrhassistant` agent account, nix settings, firewall, base packages, tailscale, fonts). The personal `jrh` account lives in `primary_user.nix` and is imported only by laptop, desktop and (for now) server; `admin` has no `jrh` and sets `username = "jrhassistant"`.
 
-**Home-manager modules** (`modules/home-manager/`) are user-level. All hosts get the base set (bash, git, nixvim, tmux, cli tools, rex server). Desktop hosts additionally get browser, KDE, graphical apps, and terminal via `lib.optionals desktop-environment`.
+**Home-manager modules** (`modules/home-manager/`) are user-level. `jrh` gets the base set (bash, git, nixvim, tmux, cli tools, rex server). Every host also gets `users/jrhassistant/home.nix` (bash, ssh, git, rex server) so agents can connect via Rex. Desktop hosts additionally get browser, KDE, graphical apps, and terminal via `lib.optionals desktop-environment`.
 
 **Host configs** (`hosts/<name>/default.nix`) compose modules for that machine. They contain minimal host-specific settings (hostname, stateVersion, hardware flags) and an `imports` list.
 
 ### Host specifications
 
 The repo-root `README.md` has a section per host describing its intended hardware, services, networking, secrets, and known gaps. Treat that section as the source of truth for *what* a host should do; treat the nix modules as the implementation. When asked to work on a host, read its section in `README.md` first and reconcile drift before adding new features.
+
+### Deploys
+
+Every host imports `modules/nixos/auto_upgrade.nix`: `system.autoUpgrade` switches to `github:joshua1571/nix-config#<hostname>` (`main`) daily, and a polkit rule lets `jrhassistant` run `systemctl start nixos-upgrade.service`. `jrhassistant` is intentionally not in `wheel` (no sudo, not a Nix trusted user). As an agent: build with `nixos-rebuild build --flake .#<host>`, open a PR, and only trigger `nixos-upgrade` after it is merged. Don't add sudo rules or root-equivalent groups (e.g. `libvirtd`, `docker`) for `jrhassistant` to work around this; on `admin`, VMs are managed only through merged config in the separate OpenTofu repo (not via NixVirt or other Nix VM definitions here).
 
 ### Secrets (agenix)
 
