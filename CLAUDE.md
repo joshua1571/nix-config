@@ -35,7 +35,7 @@ Feature flags passed via `specialArgs`:
 
 **NixOS modules** (`modules/nixos/`) are system-level and imported directly into host configs. Every host imports `common.nix` (user account, nix settings, firewall off, base packages, tailscale, fonts).
 
-**Home-manager modules** (`modules/home-manager/`) are user-level. All hosts get the base set (bash, git, nixvim, tmux, cli tools). Desktop hosts additionally get browser, KDE, graphical apps, and terminal via `lib.optionals desktop-environment`.
+**Home-manager modules** (`modules/home-manager/`) are user-level. All hosts get the base set (bash, git, nixvim, tmux, cli tools, rex server). Desktop hosts additionally get browser, KDE, graphical apps, and terminal via `lib.optionals desktop-environment`.
 
 **Host configs** (`hosts/<name>/default.nix`) compose modules for that machine. They contain minimal host-specific settings (hostname, stateVersion, hardware flags) and an `imports` list.
 
