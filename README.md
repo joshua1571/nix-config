@@ -1,6 +1,6 @@
 # nix-config
 
-NixOS + home-manager flake for four hosts: `laptop`, `desktop`, `server`, `htpc`.
+NixOS + home-manager flake for five hosts: `laptop`, `desktop`, `server`, `admin`, `htpc`.
 
 ## Commands
 
@@ -23,8 +23,8 @@ Build a specific host: `sudo nixos-rebuild switch --flake '.#<hostname>'`.
 
 ### Flake
 
-`flake.nix` defines the active `nixosConfigurations`. `desktop` and
-`server` are on stable nixpkgs (`nixos-26.11`); `laptop` is on `nixos-unstable`; `htpc` is commented out
+`flake.nix` defines the active `nixosConfigurations`. `desktop`,
+`server` and `admin` are on stable nixpkgs (`nixos-26.11`); `laptop` is on `nixos-unstable`; `htpc` is commented out
 pending re-add as an unstable host. Each host receives `specialArgs`
 (`username`, `system`, `inputs`, feature flags) threaded through every module.
 
@@ -215,6 +215,39 @@ do **not** add these datasets to `hardware-configuration.nix`.
 | `authelia-lldap-bind-password.age` | `authelia.nix` | Password for the `authelia_bind` LLDAP user |
 | `authelia-oidc-client-<app>-hash.age` | `authelia.nix` | PHC-hashed client secret per OIDC app (grafana / immich / nextcloud / jellyfin). Plaintext is entered into each app's UI. |
 | `grafana-oidc-client-secret.age` | `grafana.nix` | Plaintext OIDC secret for Grafana (env-injected into `GF_AUTH_GENERIC_OAUTH_CLIENT_SECRET`) |
+
+---
+
+### `admin` — homelab admin / hypervisor / PXE host
+
+Headless management box on the homelab LAN: runs libvirt VMs bridged onto the
+LAN, serves netboot.xyz for PXE installs, and holds the IaC tooling (OpenTofu,
+Ansible) used to provision the rest of the lab. Uses **stable** nixpkgs (`nixos-26.11`).
+
+**Hardware**
+- CPU: Intel (`kvm-intel`, microcode updates)
+- Storage: ext4 root (`/dev/disk/by-label/root`), vfat ESP (`/dev/disk/by-label/boot`)
+- Wired: `eno1`, enslaved to bridge `br0`
+
+**Composition**
+- NixOS: see `hosts/admin/default.nix` (`virtualization_host.nix`, `netbootxyz.nix`)
+- Home-manager (`users/jrh/home/admin.nix`): `common.nix` only (headless)
+
+**Functionality**
+- libvirt/QEMU hypervisor (swtpm, SPICE USB redirection, VMs not run as root);
+  VMs attach to `br0` (or `virbr0`). VM images in `/var/lib/libvirt/vms`.
+- netboot.xyz OCI container (state in `/var/lib/netbootxyz/{config,assets}`)
+- IaC tooling: opentofu, ansible, ansible-lint, sshpass, jq, yq-go,
+  cdrtools/xorriso (cloud-init ISOs)
+- `localadmin` local account kept from the original install (wheel, libvirtd, kvm)
+- SSH server, Tailscale
+
+**Networking** — systemd-networkd; `br0` on `eno1` with static `10.0.10.10/24`
+(plus DHCP), gateway/DNS `10.0.10.1`, domain `homelab.internal`.
+Open ports: TCP 22 (SSH), 16509 (libvirtd), 3000 (netboot.xyz UI),
+8080 (netboot.xyz assets); UDP 69 (TFTP).
+
+**Secrets** — none directly.
 
 ---
 

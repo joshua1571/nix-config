@@ -144,6 +144,35 @@
             ];
           };
 
+        admin =
+          let
+            username = "jrh";
+            system = "x86_64-linux";
+            specialArgs = {
+              inherit system;
+              inherit inputs;
+              inherit username;
+            };
+          in
+          nixpkgs.lib.nixosSystem {
+            inherit system specialArgs;
+
+            modules = [
+              ./hosts/admin/default.nix
+              agenix.nixosModules.default
+              home-manager.nixosModules.home-manager
+              {
+                home-manager = {
+                  useGlobalPkgs = true;
+                  useUserPackages = true;
+                  extraSpecialArgs = inputs // specialArgs;
+                  users.${username} = import ./users/${username}/home/admin.nix;
+                  backupFileExtension = "hm_backup";
+                };
+              }
+            ];
+          };
+
         # Original host was removed. May change this to the new htpc host which is a mac mini
         #htpc =
         #  let
