@@ -30,11 +30,15 @@ build:
 # Override with a second argument, e.g. `just deploy server someuser`.
 # Builds on the target and prompts for that user's sudo password.
 
+# nixos-rebuild only ships with NixOS; elsewhere (e.g. the Mac) run it from
+# this flake's pinned nixpkgs.
+nixos_rebuild := if os() == "linux" { "nixos-rebuild" } else { "nix run --inputs-from . nixpkgs#nixos-rebuild --" }
+
 # Deploy a remote host over SSH (builds on the target). Usage: just deploy server [USER]
 [group ('build')]
 deploy HOST USER=(if HOST == "admin" { "localadmin" } else { "jrh" }):
   NIX_SSHOPTS="{{ if USER == "localadmin" { "-i $HOME/.ssh/id_localadmin -o IdentitiesOnly=yes" } else { "" } }}" \
-    nixos-rebuild switch --flake '.#{{HOST}}' \
+    {{nixos_rebuild}} switch --flake '.#{{HOST}}' \
       --target-host {{USER}}@{{HOST}} \
       --build-host {{USER}}@{{HOST}} \
       --sudo \
@@ -44,7 +48,7 @@ deploy HOST USER=(if HOST == "admin" { "localadmin" } else { "jrh" }):
 [group ('build')]
 deploy-dry HOST USER=(if HOST == "admin" { "localadmin" } else { "jrh" }):
   NIX_SSHOPTS="{{ if USER == "localadmin" { "-i $HOME/.ssh/id_localadmin -o IdentitiesOnly=yes" } else { "" } }}" \
-    nixos-rebuild dry-activate --flake '.#{{HOST}}' \
+    {{nixos_rebuild}} dry-activate --flake '.#{{HOST}}' \
       --target-host {{USER}}@{{HOST}} \
       --build-host {{USER}}@{{HOST}} \
       --sudo \
