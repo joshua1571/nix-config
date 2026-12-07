@@ -20,36 +20,42 @@ dry:
 build:
   sudo nixos-rebuild switch --flake '.#'
 
-# Deploy a remote host over SSH via tailscale (builds on the target). Usage: just deploy server
-[group ('build')]
-deploy HOST:
-  nixos-rebuild switch --flake '.#{{HOST}}' \
-    --target-host jrh@{{HOST}} \
-    --build-host jrh@{{HOST}} \
-    --sudo
+# Manual deploys from this checkout. Hosts normally update themselves from
+# `main` (nixos-upgrade, daily 04:00), so a manual deploy of anything not yet
+# merged is reverted at the next auto-upgrade. Use these to test a branch on
+# a host, to bootstrap one, or when auto-upgrade is broken.
+#
+# Logs in as a human account (agents never deploy this way): `localadmin` on
+# admin (no jrh there, uses ~/.ssh/id_localadmin), `jrh` everywhere else.
+# Override with a second argument, e.g. `just deploy server someuser`.
+# Builds on the target and prompts for that user's sudo password.
 
-# Deploy a remote host with an interactive sudo password prompt (bootstrap or fallback when the passwordless sudo rule isn't active). Usage: just deploy-ask server
+# Deploy a remote host over SSH (builds on the target). Usage: just deploy server [USER]
 [group ('build')]
-deploy-ask HOST:
-  nixos-rebuild switch --flake '.#{{HOST}}' \
-    --target-host jrh@{{HOST}} \
-    --build-host jrh@{{HOST}} \
-    --sudo \
-    --ask-sudo-password
+deploy HOST USER=(if HOST == "admin" { "localadmin" } else { "jrh" }):
+  NIX_SSHOPTS="{{ if USER == "localadmin" { "-i $HOME/.ssh/id_localadmin -o IdentitiesOnly=yes" } else { "" } }}" \
+    nixos-rebuild switch --flake '.#{{HOST}}' \
+      --target-host {{USER}}@{{HOST}} \
+      --build-host {{USER}}@{{HOST}} \
+      --sudo \
+      --ask-sudo-password
 
-# Dry-run a remote deploy (build + activation script only, no switch). Usage: just deploy-dry server
+# Dry-run a remote deploy (build + activation script only, no switch). Usage: just deploy-dry server [USER]
 [group ('build')]
-deploy-dry HOST:
-  nixos-rebuild dry-activate --flake '.#{{HOST}}' \
-    --target-host jrh@{{HOST}} \
-    --build-host jrh@{{HOST}} \
-    --sudo
+deploy-dry HOST USER=(if HOST == "admin" { "localadmin" } else { "jrh" }):
+  NIX_SSHOPTS="{{ if USER == "localadmin" { "-i $HOME/.ssh/id_localadmin -o IdentitiesOnly=yes" } else { "" } }}" \
+    nixos-rebuild dry-activate --flake '.#{{HOST}}' \
+      --target-host {{USER}}@{{HOST}} \
+      --build-host {{USER}}@{{HOST}} \
+      --sudo \
+      --ask-sudo-password
 
-# Deploy to all remote hosts sequentially, building on each target (the laptop is local: use `just build`)
+# Deploy all remote hosts sequentially (the laptop is local: use `just build`)
 [group ('build')]
 deploy-all:
   just deploy desktop
   just deploy server
+  just deploy admin
 
 # Attempt to build flake for all configurations
 [group('checks')]

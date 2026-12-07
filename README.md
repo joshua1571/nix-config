@@ -48,7 +48,7 @@ Feature flags:
 |---|---|---|
 | `jrh` | laptop, desktop (later the Mac mini); server until its SMB / storage / Syncthing ownership moves | Personal login. Defined in `modules/nixos/primary_user.nix`, home in `users/jrh/home/`. |
 | `jrhassistant` | every host | Agent account: agents log in over SSH / Rex to build and update the host. Defined in `common.nix`; home in `users/jrhassistant/home.nix` (bash, ssh, git, Rex server, lingering). Own SSH key (`~/.ssh/id_jrhassistant`) so it can be revoked independently. Not in `wheel`: no sudo, not a trusted Nix user; may start `nixos-upgrade.service` and read the journal. |
-| `localadmin` | admin | Break-glass local account kept from the original install; last resort only. |
+| `localadmin` | admin | Break-glass local account kept from the original install; last resort only. SSH only with its own key (`~/.ssh/id_localadmin`), used by `just deploy admin`. |
 - **Host configs** (`hosts/<name>/default.nix`) — compose modules for that
   machine. Minimal host-specific settings + an `imports` list.
 

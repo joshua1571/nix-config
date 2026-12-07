@@ -31,6 +31,11 @@
       "libvirtd"
       "kvm"
     ];
+    # Dedicated key (~/.ssh/id_localadmin) for manual `just deploy admin`;
+    # remove this line to revoke SSH access (console login still works).
+    openssh.authorizedKeys.keys = [
+      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKvJSnWXvoj9NmnGB9m+KB1Te9SSPHNFABkUi57JtcJ9 localadmin@admin"
+    ];
   };
 
   # Infrastructure-as-code / provisioning tooling
