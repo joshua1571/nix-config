@@ -22,5 +22,6 @@
     teams-for-linux
     zoom-us
     qownnotes
+    herdr-desktop # GUI for herdr; the CLI is in herdr.nix
   ];
 }

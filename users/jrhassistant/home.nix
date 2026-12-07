@@ -17,6 +17,7 @@
 
   imports = [
     ../../modules/home-manager/bash.nix
+    ../../modules/home-manager/herdr.nix
     ../../modules/home-manager/rex.nix
     ../../modules/home-manager/ssh.nix
   ];
