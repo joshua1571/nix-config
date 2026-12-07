@@ -34,7 +34,7 @@ in
         "~/.1password/agent.sock";
 
       # Forward the agent between all hosts (chains through nested sessions).
-      "Host laptop desktop server htpc".ForwardAgent = true;
+      "Host laptop desktop server admin htpc".ForwardAgent = true;
     };
   }
   // lib.optionalAttrs (!hasSettings) {
@@ -59,7 +59,7 @@ in
         IdentityAgent ~/.1password/agent.sock
 
       # Forward the agent between all hosts (chains through nested sessions).
-      Host laptop desktop server htpc
+      Host laptop desktop server admin htpc
         ForwardAgent yes
     '';
   };

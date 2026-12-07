@@ -36,12 +36,20 @@ Feature flags:
 ### Module layers
 
 - **NixOS modules** (`modules/nixos/`) — system-level. Every host imports
-  `common.nix` (user account, nix settings, firewall off, base packages,
-  tailscale, fonts).
-- **Home-manager modules** (`modules/home-manager/`) — user-level. All hosts
-  get the base set (bash, git, nixvim, tmux, cli tools, rex server); desktop hosts add
+  `common.nix` (`jrhassistant` agent account, nix settings, firewall, base
+  packages, tailscale, fonts).
+- **Home-manager modules** (`modules/home-manager/`) — user-level. `jrh` gets
+  the base set (bash, git, nixvim, tmux, cli tools, rex server); desktop hosts add
   browser, KDE, graphical apps, and terminal via `lib.optionals
   desktop-environment`.
+
+### Users
+
+| User | Hosts | Purpose |
+|---|---|---|
+| `jrh` | laptop, desktop (later the Mac mini); server until its SMB / storage / Syncthing ownership moves | Personal login. Defined in `modules/nixos/primary_user.nix`, home in `users/jrh/home/`. |
+| `jrhassistant` | every host | Agent account: agents log in over SSH / Rex to build and update the host. Defined in `common.nix`; home in `users/jrhassistant/home.nix` (bash, ssh, git, Rex server, lingering). |
+| `localadmin` | admin | Break-glass local account kept from the original install; last resort only. |
 - **Host configs** (`hosts/<name>/default.nix`) — compose modules for that
   machine. Minimal host-specific settings + an `imports` list.
 
@@ -88,7 +96,7 @@ To close drift, ask an agent something like:
 - Home-manager (`users/jrh/home/laptop.nix`): `common.nix` + `desktop-environment.nix` + `herdr.nix` + `pkgs.moonlight-qt`
 
 **Functionality**
-- KDE Plasma, `jrh` user (from `common.nix`)
+- KDE Plasma, `jrh` user (from `primary_user.nix`)
 - SSH server, GnuPG agent, OBS Studio
 - SMB **client** (mounts `server` shares)
 - Game-streaming client (receives from `desktop`)
@@ -231,7 +239,7 @@ Ansible) used to provision the rest of the lab. Uses **stable** nixpkgs (`nixos-
 
 **Composition**
 - NixOS: see `hosts/admin/default.nix` (`virtualization_host.nix`, `netbootxyz.nix`)
-- Home-manager (`users/jrh/home/admin.nix`): `common.nix` only (headless)
+- Home-manager: `jrhassistant` only (`users/jrhassistant/home.nix`); no `jrh` account on this host
 
 **Functionality**
 - libvirt/QEMU hypervisor (swtpm, SPICE USB redirection, VMs not run as root);
@@ -239,7 +247,8 @@ Ansible) used to provision the rest of the lab. Uses **stable** nixpkgs (`nixos-
 - netboot.xyz OCI container (state in `/var/lib/netbootxyz/{config,assets}`)
 - IaC tooling: opentofu, ansible, ansible-lint, sshpass, jq, yq-go,
   cdrtools/xorriso (cloud-init ISOs)
-- `localadmin` local account kept from the original install (wheel, libvirtd, kvm)
+- `jrhassistant` is the host's user (`username` specialArg): libvirtd + kvm groups, Rex server
+- `localadmin` break-glass account kept from the original install (wheel, libvirtd, kvm); last resort only
 - SSH server, Tailscale
 
 **Networking** — systemd-networkd; `br0` on `eno1` with static `10.0.10.10/24`

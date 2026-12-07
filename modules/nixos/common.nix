@@ -1,29 +1,16 @@
 {
   pkgs,
   lib,
-  username,
   ...
 }:
 {
-  # Define a user account. Don’t forget to set a password with ‘passwd’.
-  users.users.${username} = {
-    isNormalUser = true;
-    description = username;
-    # Start user services (e.g. the Rex server) at boot and keep them running
-    # while logged out.
-    linger = true;
-    extraGroups = [
-      "networkmanager"
-      "wheel"
-      "input"
-    ];
-    openssh.authorizedKeys.keys = [
-      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKiRLsg3qCuqZDOa9NRhagjAzkSy2P5bGaDgN2+R4eZl jrh"
-    ];
-  };
-
+  # Agent account present on every host. Agents log in as this user (via SSH /
+  # Rex) to build and update the host. Its home-manager config, including the
+  # Rex server, lives in users/jrhassistant/home.nix.
   users.users.jrhassistant = {
     isNormalUser = true;
+    # Keep the Rex server user service running while logged out.
+    linger = true;
     extraGroups = [ "wheel" ];
     openssh.authorizedKeys.keys = [
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOwhzK5oGO51sxxR/iCew1sobIEdVwf0PWw55D9+WMSg jrhassistant@macmini.local"

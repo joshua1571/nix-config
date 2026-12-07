@@ -33,9 +33,9 @@ Feature flags passed via `specialArgs`:
 
 ### Module layers
 
-**NixOS modules** (`modules/nixos/`) are system-level and imported directly into host configs. Every host imports `common.nix` (user account, nix settings, firewall off, base packages, tailscale, fonts).
+**NixOS modules** (`modules/nixos/`) are system-level and imported directly into host configs. Every host imports `common.nix` (`jrhassistant` agent account, nix settings, firewall, base packages, tailscale, fonts). The personal `jrh` account lives in `primary_user.nix` and is imported only by laptop, desktop, htpc and (for now) server; `admin` has no `jrh` and sets `username = "jrhassistant"`.
 
-**Home-manager modules** (`modules/home-manager/`) are user-level. All hosts get the base set (bash, git, nixvim, tmux, cli tools, rex server). Desktop hosts additionally get browser, KDE, graphical apps, and terminal via `lib.optionals desktop-environment`.
+**Home-manager modules** (`modules/home-manager/`) are user-level. `jrh` gets the base set (bash, git, nixvim, tmux, cli tools, rex server). Every host also gets `users/jrhassistant/home.nix` (bash, ssh, git, rex server) so agents can connect via Rex. Desktop hosts additionally get browser, KDE, graphical apps, and terminal via `lib.optionals desktop-environment`.
 
 **Host configs** (`hosts/<name>/default.nix`) compose modules for that machine. They contain minimal host-specific settings (hostname, stateVersion, hardware flags) and an `imports` list.
 

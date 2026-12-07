@@ -20,9 +20,8 @@
     ./hardware-configuration.nix
   ];
 
-  # Local break-glass account carried over from the original (non-flake)
-  # install. Kept so the host stays reachable with its existing password
-  # while `jrh` (from common.nix) is being set up.
+  # Break-glass account carried over from the original (non-flake) install.
+  # Last resort only: day-to-day access and agents use jrhassistant.
   users.users.localadmin = {
     isNormalUser = true;
     extraGroups = [

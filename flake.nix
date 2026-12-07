@@ -79,7 +79,10 @@
                   useGlobalPkgs = true;
                   useUserPackages = true;
                   extraSpecialArgs = inputs // specialArgs // { nixvim = inputs.nixvim-unstable; };
-                  users.${username} = import ./users/${username}/home/laptop.nix;
+                  users = {
+                    ${username} = import ./users/${username}/home/laptop.nix;
+                    jrhassistant = import ./users/jrhassistant/home.nix;
+                  };
                   backupFileExtension = "hm_backup";
                 };
               }
@@ -108,7 +111,10 @@
                   useGlobalPkgs = true;
                   useUserPackages = true;
                   extraSpecialArgs = inputs // specialArgs;
-                  users.${username} = import ./users/${username}/home/desktop.nix;
+                  users = {
+                    ${username} = import ./users/${username}/home/desktop.nix;
+                    jrhassistant = import ./users/jrhassistant/home.nix;
+                  };
                   backupFileExtension = "hm_backup";
                 };
               }
@@ -137,7 +143,10 @@
                   useGlobalPkgs = true;
                   useUserPackages = true;
                   extraSpecialArgs = inputs // specialArgs;
-                  users.${username} = import ./users/${username}/home/server.nix;
+                  users = {
+                    ${username} = import ./users/${username}/home/server.nix;
+                    jrhassistant = import ./users/jrhassistant/home.nix;
+                  };
                   backupFileExtension = "hm_backup";
                 };
               }
@@ -146,7 +155,8 @@
 
         admin =
           let
-            username = "jrh";
+            # No personal `jrh` account here; agents log in as jrhassistant.
+            username = "jrhassistant";
             system = "x86_64-linux";
             specialArgs = {
               inherit system;
@@ -166,7 +176,7 @@
                   useGlobalPkgs = true;
                   useUserPackages = true;
                   extraSpecialArgs = inputs // specialArgs;
-                  users.${username} = import ./users/${username}/home/admin.nix;
+                  users.jrhassistant = import ./users/jrhassistant/home.nix;
                   backupFileExtension = "hm_backup";
                 };
               }
@@ -196,7 +206,10 @@
         #          useGlobalPkgs = true;
         #          useUserPackages = true;
         #          extraSpecialArgs = inputs // specialArgs;
-        #          users.${username} = import ./users/${username}/home/htpc.nix;
+        #          users = {
+        #            ${username} = import ./users/${username}/home/htpc.nix;
+        #            jrhassistant = import ./users/jrhassistant/home.nix;
+        #          };
         #          backupFileExtension = "hm_backup";
         #        };
         #      }
