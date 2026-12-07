@@ -30,6 +30,9 @@
 
   boot = {
     kernelPackages = pkgs.linuxPackages_latest;
+    # The ESP is only 256M and shared with Windows/Fedora; each generation's
+    # kernel+initrd is ~43M, so keep only a couple of boot entries.
+    loader.systemd-boot.configurationLimit = 2;
     extraModprobeConfig = ''
       options mt7921e disable_aspm=1
     '';

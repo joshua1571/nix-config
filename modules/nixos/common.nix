@@ -27,28 +27,10 @@
     ];
   };
 
-  security.sudo.extraRules = [
-    {
-      users = [
-        "jrh"
-        "jrhassistant"
-      ];
-      commands = [
-        {
-          command = "/run/current-system/sw/bin/nix*";
-          options = [ "NOPASSWD" ];
-        }
-        {
-          command = "/nix/store/*/bin/switch-to-configuration";
-          options = [ "NOPASSWD" ];
-        }
-        {
-          command = "/run/current-system/sw/bin/reboot";
-          options = [ "NOPASSWD" ];
-        }
-      ];
-    }
-  ];
+  security.sudo.extraConfig = ''
+    Defaults timestamp_timeout=60
+    Defaults timestamp_type=global
+  '';
 
   # customise /etc/nix/nix.conf declaratively via `nix.settings`
   nix.settings = {

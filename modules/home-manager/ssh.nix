@@ -26,12 +26,15 @@ in
         StrictHostKeyChecking = "accept-new";
       };
 
-      # Only use the 1Password agent where it exists; elsewhere fall back to
-      # SSH_AUTH_SOCK (e.g. an agent forwarded from the laptop).
-      "Match exec \"test -S ~/.1password/agent.sock\"".IdentityAgent = "~/.1password/agent.sock";
+      # Local session: use this host's 1Password agent. Inside an SSH session
+      # (SSH_CONNECTION set), leave SSH_AUTH_SOCK alone so the agent forwarded
+      # from the machine you're sitting at is used, even if 1Password also
+      # runs (locked or not) on this host.
+      "Match exec '[ -z \"$SSH_CONNECTION\" ] && [ -S ~/.1password/agent.sock ]'".IdentityAgent =
+        "~/.1password/agent.sock";
 
-      # Forward the laptop's 1Password agent so git works on hosts without it.
-      "Host desktop server htpc".ForwardAgent = true;
+      # Forward the agent between all hosts (chains through nested sessions).
+      "Host laptop desktop server htpc".ForwardAgent = true;
     };
   }
   // lib.optionalAttrs (!hasSettings) {
@@ -50,13 +53,13 @@ in
     extraConfig = ''
       StrictHostKeyChecking accept-new
 
-      # Only use the 1Password agent where it exists; elsewhere fall back to
-      # SSH_AUTH_SOCK (e.g. an agent forwarded from the laptop).
-      Match exec "test -S ~/.1password/agent.sock"
+      # Local session: use this host's 1Password agent. Inside an SSH session
+      # (SSH_CONNECTION set), use the forwarded agent via SSH_AUTH_SOCK.
+      Match exec '[ -z "$SSH_CONNECTION" ] && [ -S ~/.1password/agent.sock ]'
         IdentityAgent ~/.1password/agent.sock
 
-      # Forward the laptop's 1Password agent so git works on hosts without it.
-      Host desktop server htpc
+      # Forward the agent between all hosts (chains through nested sessions).
+      Host laptop desktop server htpc
         ForwardAgent yes
     '';
   };
