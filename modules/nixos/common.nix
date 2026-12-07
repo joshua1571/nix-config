@@ -19,6 +19,15 @@
     ];
   };
 
+  # System-wide /etc/gitconfig. `sudo nixos-rebuild` evaluates the flake as
+  # root, and git/Nix refuse a checkout owned by another user unless it is
+  # marked safe. Trusts any repo under jrhassistant's home (the `/*` suffix
+  # needs git >= 2.46).
+  programs.git = {
+    enable = true;
+    config.safe.directory = [ "/home/jrhassistant/*" ];
+  };
+
   security.sudo = {
     extraConfig = ''
       Defaults timestamp_timeout=60
