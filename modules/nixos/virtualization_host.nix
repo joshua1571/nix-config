@@ -1,4 +1,4 @@
-{ pkgs, username, ... }:
+{ pkgs, ... }:
 {
   # libvirt/QEMU hypervisor. Manage remotely from a client running
   # virtualization_client.nix via qemu+ssh://<user>@<host>/system.
@@ -19,10 +19,10 @@
 
   programs.virt-manager.enable = true;
 
-  users.users.${username}.extraGroups = [
-    "libvirtd"
-    "kvm"
-  ];
+  # Human accounts get libvirtd/kvm: localadmin in hosts/admin, jrh in
+  # primary_user.nix. jrhassistant is deliberately excluded: libvirtd access is
+  # root-equivalent (a VM can mount host disks), so agents manage VMs only
+  # through merged config applied by nixos-upgrade.
 
   environment.systemPackages = with pkgs; [
     libvirt # virsh CLI

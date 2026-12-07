@@ -259,7 +259,7 @@ Ansible) used to provision the rest of the lab. Uses **stable** nixpkgs (`nixos-
 - netboot.xyz OCI container (state in `/var/lib/netbootxyz/{config,assets}`)
 - IaC tooling: opentofu, ansible, ansible-lint, sshpass, jq, yq-go,
   cdrtools/xorriso (cloud-init ISOs)
-- `jrhassistant` is the host's user (`username` specialArg): libvirtd + kvm groups, Rex server
+- `jrhassistant` is the host's user (`username` specialArg) with a Rex server, but **not** in libvirtd/kvm: libvirt access is root-equivalent, so agents manage VMs only through merged config (applied by `nixos-upgrade`). Humans in libvirtd/kvm: `localadmin` here, and `jrh` on any host running libvirt.
 - `localadmin` break-glass account kept from the original install (wheel, libvirtd, kvm); last resort only
 - SSH server, Tailscale
 

@@ -23,6 +23,7 @@
 
   # Break-glass account carried over from the original (non-flake) install.
   # Last resort only: day-to-day access and agents use jrhassistant.
+  # In libvirtd/kvm so a human can manage VMs directly when needed.
   users.users.localadmin = {
     isNormalUser = true;
     extraGroups = [
