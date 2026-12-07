@@ -4,6 +4,7 @@
 }:
 {
   home.packages = with pkgs; [
+    ungoogled-chromium
     spotify
     discord
     ticktick

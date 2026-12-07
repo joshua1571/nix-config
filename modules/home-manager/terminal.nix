@@ -147,8 +147,7 @@ _: {
           color = "00282828";
           hide-when-maximized = "yes";
         };
-        # colors-dark
-        colors = {
+        colors-dark = {
           alpha = 0.85;
 
           # Default colors
