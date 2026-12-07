@@ -43,6 +43,10 @@ Feature flags passed via `specialArgs`:
 
 The repo-root `README.md` has a section per host describing its intended hardware, services, networking, secrets, and known gaps. Treat that section as the source of truth for *what* a host should do; treat the nix modules as the implementation. When asked to work on a host, read its section in `README.md` first and reconcile drift before adding new features.
 
+### Deploys
+
+Every host imports `modules/nixos/auto_upgrade.nix`: `system.autoUpgrade` switches to `github:joshua1571/nix-config#<hostname>` (`main`) daily, and a polkit rule lets `jrhassistant` run `systemctl start nixos-upgrade.service`. `jrhassistant` is intentionally not in `wheel` (no sudo, not a Nix trusted user). As an agent: build with `nixos-rebuild build --flake .#<host>`, open a PR, and only trigger `nixos-upgrade` after it is merged. Don't add sudo rules for `jrhassistant` to work around this.
+
 ### Secrets (agenix)
 
 Encrypted secrets live in `secrets/*.age`. The decryption key registry is `secrets.nix` at the **repo root** (not inside `secrets/`) — agenix requires this for the CLI to work (`agenix -e secrets/<file>.age` from repo root).

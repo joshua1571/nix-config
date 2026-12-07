@@ -5,13 +5,16 @@
 }:
 {
   # Agent account present on every host. Agents log in as this user (via SSH /
-  # Rex) to build and update the host. Its home-manager config, including the
-  # Rex server, lives in users/jrhassistant/home.nix.
+  # Rex), build changes unprivileged, and trigger nixos-upgrade.service to
+  # apply what is merged on main (see auto_upgrade.nix). Deliberately not in
+  # `wheel`: no sudo and not a trusted Nix user. Its home-manager config,
+  # including the Rex server, lives in users/jrhassistant/home.nix.
   users.users.jrhassistant = {
     isNormalUser = true;
     # Keep the Rex server user service running while logged out.
     linger = true;
-    extraGroups = [ "wheel" ];
+    # Read-only access to the journal, e.g. `journalctl -u nixos-upgrade`.
+    extraGroups = [ "systemd-journal" ];
     # Dedicated key (~/.ssh/id_jrhassistant), separate from jrh's, so agent
     # access can be revoked by removing just this line.
     openssh.authorizedKeys.keys = [
@@ -19,36 +22,10 @@
     ];
   };
 
-  # System-wide /etc/gitconfig. `sudo nixos-rebuild` evaluates the flake as
-  # root, and git/Nix refuse a checkout owned by another user unless it is
-  # marked safe. Trusts any repo under jrhassistant's home (the `/*` suffix
-  # needs git >= 2.46).
-  programs.git = {
-    enable = true;
-    config.safe.directory = [ "/home/jrhassistant/*" ];
-  };
-
-  security.sudo = {
-    extraConfig = ''
-      Defaults timestamp_timeout=60
-      Defaults timestamp_type=global
-    '';
-
-    # Agents may rebuild the host without a password; everything else still
-    # needs one. Expand this list as needed. Note: nixos-rebuild can activate
-    # any configuration, so this is effectively root for jrhassistant.
-    extraRules = [
-      {
-        users = [ "jrhassistant" ];
-        commands = [
-          {
-            command = "/run/current-system/sw/bin/nixos-rebuild";
-            options = [ "NOPASSWD" ];
-          }
-        ];
-      }
-    ];
-  };
+  security.sudo.extraConfig = ''
+    Defaults timestamp_timeout=60
+    Defaults timestamp_type=global
+  '';
 
   # customise /etc/nix/nix.conf declaratively via `nix.settings`
   nix.settings = {

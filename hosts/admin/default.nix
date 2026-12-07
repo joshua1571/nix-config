@@ -10,6 +10,7 @@
 
     # Common
     ../../modules/nixos/common.nix
+    ../../modules/nixos/auto_upgrade.nix
     ../../modules/nixos/openssh_server.nix
 
     # Admin / homelab infrastructure

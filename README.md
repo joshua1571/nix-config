@@ -48,10 +48,22 @@ Feature flags:
 | User | Hosts | Purpose |
 |---|---|---|
 | `jrh` | laptop, desktop (later the Mac mini); server until its SMB / storage / Syncthing ownership moves | Personal login. Defined in `modules/nixos/primary_user.nix`, home in `users/jrh/home/`. |
-| `jrhassistant` | every host | Agent account: agents log in over SSH / Rex to build and update the host. Defined in `common.nix`; home in `users/jrhassistant/home.nix` (bash, ssh, git, Rex server, lingering). Own SSH key (`~/.ssh/id_jrhassistant`) so it can be revoked independently. Passwordless sudo for `nixos-rebuild` only; other sudo needs a password. |
+| `jrhassistant` | every host | Agent account: agents log in over SSH / Rex to build and update the host. Defined in `common.nix`; home in `users/jrhassistant/home.nix` (bash, ssh, git, Rex server, lingering). Own SSH key (`~/.ssh/id_jrhassistant`) so it can be revoked independently. Not in `wheel`: no sudo, not a trusted Nix user; may start `nixos-upgrade.service` and read the journal. |
 | `localadmin` | admin | Break-glass local account kept from the original install; last resort only. |
 - **Host configs** (`hosts/<name>/default.nix`) — compose modules for that
   machine. Minimal host-specific settings + an `imports` list.
+
+### Deploys (agents)
+
+Hosts are pull-based (`modules/nixos/auto_upgrade.nix`): `nixos-upgrade.service`
+switches to `github:joshua1571/nix-config#<hostname>` (i.e. `main`) daily at
+04:00 (+ up to 45 min jitter, catch-up after sleep) and never reboots.
+
+Agent workflow as `jrhassistant`:
+1. `nixos-rebuild build --flake .#<host>` in its own clone (no root needed).
+2. Push a branch and open a PR; a human reviews and merges.
+3. `systemctl start nixos-upgrade.service` to apply `main` now (allowed by a
+   polkit rule; start only). Check with `journalctl -u nixos-upgrade`.
 
 ### Secrets (agenix)
 

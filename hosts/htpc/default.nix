@@ -10,6 +10,7 @@
 
     # Common
     ../../modules/nixos/common.nix
+    ../../modules/nixos/auto_upgrade.nix
     ../../modules/nixos/primary_user.nix
     ../../modules/nixos/openssh_server.nix
 
