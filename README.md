@@ -244,6 +244,10 @@ Headless management box on the homelab LAN: runs libvirt VMs bridged onto the
 LAN, serves netboot.xyz for PXE installs, and holds the IaC tooling (OpenTofu,
 Ansible) used to provision the rest of the lab. Uses **stable** nixpkgs (`nixos-26.11`).
 
+VM definitions are **not** in this repo: they live in a separate OpenTofu repo
+(planned CI/CD: plan on PR, apply on merge). This flake only provides the
+hypervisor, bridge and tooling those VMs run on.
+
 **Hardware**
 - CPU: Intel (`kvm-intel`, microcode updates)
 - Storage: ext4 root (`/dev/disk/by-label/root`), vfat ESP (`/dev/disk/by-label/boot`)

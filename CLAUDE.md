@@ -45,7 +45,7 @@ The repo-root `README.md` has a section per host describing its intended hardwar
 
 ### Deploys
 
-Every host imports `modules/nixos/auto_upgrade.nix`: `system.autoUpgrade` switches to `github:joshua1571/nix-config#<hostname>` (`main`) daily, and a polkit rule lets `jrhassistant` run `systemctl start nixos-upgrade.service`. `jrhassistant` is intentionally not in `wheel` (no sudo, not a Nix trusted user). As an agent: build with `nixos-rebuild build --flake .#<host>`, open a PR, and only trigger `nixos-upgrade` after it is merged. Don't add sudo rules or root-equivalent groups (e.g. `libvirtd`, `docker`) for `jrhassistant` to work around this; on `admin`, VMs are managed only through merged config.
+Every host imports `modules/nixos/auto_upgrade.nix`: `system.autoUpgrade` switches to `github:joshua1571/nix-config#<hostname>` (`main`) daily, and a polkit rule lets `jrhassistant` run `systemctl start nixos-upgrade.service`. `jrhassistant` is intentionally not in `wheel` (no sudo, not a Nix trusted user). As an agent: build with `nixos-rebuild build --flake .#<host>`, open a PR, and only trigger `nixos-upgrade` after it is merged. Don't add sudo rules or root-equivalent groups (e.g. `libvirtd`, `docker`) for `jrhassistant` to work around this; on `admin`, VMs are managed only through merged config in the separate OpenTofu repo (not via NixVirt or other Nix VM definitions here).
 
 ### Secrets (agenix)
 
