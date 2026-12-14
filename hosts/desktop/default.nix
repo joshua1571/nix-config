@@ -36,6 +36,12 @@
     kernelPackages = pkgs.linuxPackages_latest;
     extraModprobeConfig = ''
       options mt7921e disable_aspm=1
+      # Set the regulatory domain when cfg80211 loads so the Steam Frame
+      # adapter can join the headset's 6 GHz link. Deliberately DE, not US:
+      # wireless-regdb marks all US 6 GHz as NO-IR, which stops the adapter
+      # from associating; DE (ETSI) allows 5945-6425 MHz. A kernel cmdline
+      # param applies too early since cfg80211 is a module.
+      options cfg80211 ieee80211_regdom=DE
     '';
   };
 

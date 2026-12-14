@@ -1,10 +1,17 @@
-_: {
+{ pkgs, ... }:
+{
   programs.steam = {
     enable = true;
+    # Wayland desktop capture for Remote Play / Steam Frame streaming requires
+    # PipeWire; without it streams have audio but no video.
+    package = pkgs.steam.override { extraArgs = "-pipewire"; };
     remotePlay.openFirewall = true;
     gamescopeSession.enable = true;
   };
   hardware.steam-hardware.enable = true;
+
+  # Steam uses iw to manage the Steam Frame wireless adapter.
+  environment.systemPackages = [ pkgs.iw ];
 
   services.udev.extraRules = ''
         # Steam Controller
