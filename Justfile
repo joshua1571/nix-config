@@ -1,6 +1,11 @@
 ### Justfile for nix operations
 ### https://github.com/ryan4yin/nix-config/blob/main/Justfile
 
+# sudo that falls back to a graphical password prompt (SUDO_ASKPASS, e.g.
+# ksshaskpass on KDE hosts) when there is no terminal to read one from, such as
+# `! just build` inside Claude Code. With a terminal it prompts as usual.
+sudo := 'sudo $([ -t 0 ] || [ -z "${SUDO_ASKPASS:-}" ] || echo -A)'
+
 # List all the just commands
 default:
     @just --list
@@ -18,7 +23,7 @@ dry:
 # SUDO: Rebuild your system, activate the new generation immediately and make it the default boot option
 [group ('build')]
 build:
-  sudo nixos-rebuild switch --flake '.#'
+  {{sudo}} nixos-rebuild switch --flake '.#'
 
 # Manual deploys from this checkout. Hosts normally update themselves from
 # `main` (nixos-upgrade, daily 04:00), so a manual deploy of anything not yet
@@ -104,7 +109,7 @@ history:
 # SUDO: Remove all system generations older than 7 days
 [group('cleanup')]
 clean-system:
-  sudo nix profile wipe-history --profile /nix/var/nix/profiles/system  --older-than 7d
+  {{sudo}} nix profile wipe-history --profile /nix/var/nix/profiles/system  --older-than 7d
 
 # Remove all home-manager generations older than 7 days
 [group('cleanup')]
