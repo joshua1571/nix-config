@@ -1,5 +1,9 @@
 { pkgs, ... }:
 {
+  # Graphical sudo prompt, used by the Justfile when there is no terminal
+  # (e.g. `! just build` in Claude Code). Takes effect in new login sessions.
+  home.sessionVariables.SUDO_ASKPASS = "${pkgs.kdePackages.ksshaskpass}/bin/ksshaskpass";
+
   home.packages = with pkgs; [
     kdePackages.yakuake
     #kdePackages.kamoso #Error: Marked broken in nixpkgs
