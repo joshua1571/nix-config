@@ -132,11 +132,12 @@ To close drift, ask an agent something like:
 - Bluetooth: on, powers up at boot
 - Kernel: `linuxPackages_latest`
 - Peripherals: Ducky One 2 Mini kbd, Glorious Model D Wireless mouse,
-  Taotronics TT-BA014 audio, Sennheiser Profile mic, Gamesir Cyclone 2 controller
+  Taotronics TT-BA014 audio, Sennheiser Profile mic, Gamesir Cyclone 2 controller,
+  Logitech MX Keys (Mini) + MX Master 3S on a Logi Bolt receiver
 
 **Composition**
 - NixOS: see `hosts/desktop/default.nix`
-- Home-manager (`users/jrh/home/desktop.nix`): `common.nix` + `desktop-environment.nix` + `herdr.nix` + `pkgs.ryubing`
+- Home-manager (`users/jrh/home/desktop.nix`): `common.nix` + `desktop-environment.nix` + `herdr.nix` + `openlogi.nix` + `pkgs.ryubing`
 
 **Functionality**
 - KDE Plasma
@@ -144,6 +145,9 @@ To close drift, ask an agent something like:
 - Emulation suite (ryubing / Nintendo Switch via home-manager)
 - Local AI inference server (`local_ai_server.nix`)
 - Dedicated games disk mount, OBS Studio
+- OpenLogi (`openlogi.nix`, NixOS + home-manager): agent as a `jrh` systemd
+  user service; mouse Back/Forward switch virtual desktops; keeps the MX Keys
+  on the Linux (PC) modifier layout. Config is seeded once, then GUI-managed
 - SMB **client** (mounts `server` shares)
 - SSH server, GnuPG agent, Tailscale
 
