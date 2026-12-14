@@ -10,6 +10,11 @@
   };
   hardware.steam-hardware.enable = true;
 
+  # SteamVR (vrserver/vrlink) requests realtime thread priority via rtkit;
+  # without it, it logs RtkitSetThreadPriority failures and runs at normal
+  # priority, which risks stutter and dropped frames.
+  security.rtkit.enable = true;
+
   # Steam uses iw to manage the Steam Frame wireless adapter.
   environment.systemPackages = [ pkgs.iw ];
 
