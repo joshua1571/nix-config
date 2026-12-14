@@ -21,6 +21,7 @@
     #../../modules/nixos/smb_share_client.nix #This uses options that are unavailable in nixpkgs stable
     ../../modules/nixos/openrgb.nix
     ../../modules/nixos/keychron.nix
+    ../../modules/nixos/openlogi.nix
     ../../modules/nixos/email.nix
     ../../modules/nixos/development_environment.nix
     ../../modules/nixos/podman.nix
