@@ -34,12 +34,34 @@ in
         "~/.1password/agent.sock";
 
       # Forward the agent between all hosts (chains through nested sessions).
-      "Host laptop desktop server admin".ForwardAgent = true;
+      "Host laptop laptop-local desktop desktop-local server server-local admin".ForwardAgent = true;
 
-      # Full hostnames: desktop is on the tailnet; admin and the nodes are
-      # only reachable via the homelab DNS. Those three have no `jrh`
-      # account, so log in as jrhassistant.
+      # Names only, never IP addresses. Plain aliases use the tailnet and
+      # `-local` ones the internal DNS. admin and the nodes are only on the
+      # internal DNS and have no `jrh` account, so log in as jrhassistant.
       "Host desktop".HostName = "desktop.tailf337.ts.net";
+      "Host desktop-local".HostName = "desktop.homelab.internal";
+      "Host laptop".HostName = "laptop.tailf337.ts.net";
+      "Host laptop-local".HostName = "laptop.homelab.internal";
+      "Host server".HostName = "server.tailf337.ts.net";
+      "Host server-local".HostName = "server.homelab.internal";
+      "Host macmini".HostName = "mac-mini.tailf337.ts.net";
+      "Host macmini-local".HostName = "macmini.homelab.internal";
+      "Host unifi" = {
+        HostName = "unifi.tailf337.ts.net";
+        User = "admin";
+      };
+      "Host unifi-local" = {
+        HostName = "unifi.mgmt.internal";
+        User = "admin";
+      };
+      "Host homeassistant".HostName = "homeassistant.tailf337.ts.net";
+      "Host homeassistant-local".HostName = "homeassistant.iot.internal";
+      "Host snorlax" = {
+        HostName = "snorlax.tailf337.ts.net";
+        User = "linuxuser";
+        IdentityFile = "~/.ssh/id_jrhdev";
+      };
       "Host admin" = {
         HostName = "admin.homelab.internal";
         User = "jrhassistant";
@@ -76,14 +98,42 @@ in
         IdentityAgent ~/.1password/agent.sock
 
       # Forward the agent between all hosts (chains through nested sessions).
-      Host laptop desktop server admin
+      Host laptop laptop-local desktop desktop-local server server-local admin
         ForwardAgent yes
 
-      # Full hostnames: desktop is on the tailnet; admin and the nodes are
-      # only reachable via the homelab DNS. Those three have no `jrh`
-      # account, so log in as jrhassistant.
+      # Names only, never IP addresses. Plain aliases use the tailnet and
+      # `-local` ones the internal DNS. admin and the nodes are only on the
+      # internal DNS and have no `jrh` account, so log in as jrhassistant.
       Host desktop
         HostName desktop.tailf337.ts.net
+      Host desktop-local
+        HostName desktop.homelab.internal
+      Host laptop
+        HostName laptop.tailf337.ts.net
+      Host laptop-local
+        HostName laptop.homelab.internal
+      Host server
+        HostName server.tailf337.ts.net
+      Host server-local
+        HostName server.homelab.internal
+      Host macmini
+        HostName mac-mini.tailf337.ts.net
+      Host macmini-local
+        HostName macmini.homelab.internal
+      Host unifi
+        HostName unifi.tailf337.ts.net
+        User admin
+      Host unifi-local
+        HostName unifi.mgmt.internal
+        User admin
+      Host homeassistant
+        HostName homeassistant.tailf337.ts.net
+      Host homeassistant-local
+        HostName homeassistant.iot.internal
+      Host snorlax
+        HostName snorlax.tailf337.ts.net
+        User linuxuser
+        IdentityFile ~/.ssh/id_jrhdev
       Host admin
         HostName admin.homelab.internal
         User jrhassistant
