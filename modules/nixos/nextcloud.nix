@@ -87,7 +87,7 @@
 
   services.nextcloud = {
     enable = true;
-    package = pkgs.nextcloud34;
+    package = pkgs.nextcloud35;
 
     # LAN-only for now. Reach it via http://server or http://<lan-ip>.
     # To move to Tailscale + nginx later: change hostName to the tailnet
@@ -151,7 +151,7 @@
     appstoreEnable = true;
     extraAppsEnable = true;
     extraApps = {
-      inherit (pkgs.nextcloud34Packages.apps)
+      inherit (pkgs.nextcloud35Packages.apps)
         contacts
         calendar
         tasks
