@@ -1,4 +1,9 @@
-{ config, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 {
   # No longer fed to services.nextcloud (removed in 26.11), but the homepage
   # dashboard widget still reads it.
@@ -8,60 +13,76 @@
     mode = "0400";
   };
 
-  # The datadir lives on the tank/personal/nextcloud ZFS dataset. Native ZFS
-  # mounts happen after systemd-tmpfiles-setup runs, so anything that rule
-  # created under the datadir (subdirs + the override.config.php symlink)
-  # gets shadowed once ZFS mounts on top. This oneshot re-applies both the
-  # ownership fix and the tmpfiles rules after the mount is in place.
-  systemd.services.nextcloud-datadir-perms = {
-    description = "Prepare Nextcloud datadir on tank (post-ZFS-mount)";
-    wantedBy = [ "nextcloud-setup.service" ];
-    before = [ "nextcloud-setup.service" ];
-    after = [ "zfs-mount.service" ];
-    unitConfig.RequiresMountsFor = [ "/tank/personal/nextcloud" ];
-    serviceConfig = {
-      Type = "oneshot";
-      RemainAfterExit = true;
+  systemd.services = {
+    # The datadir lives on the tank/personal/nextcloud ZFS dataset. Native ZFS
+    # mounts happen after systemd-tmpfiles-setup runs, so anything that rule
+    # created under the datadir (subdirs + the override.config.php symlink)
+    # gets shadowed once ZFS mounts on top. This oneshot re-applies both the
+    # ownership fix and the tmpfiles rules after the mount is in place.
+    nextcloud-datadir-perms = {
+      description = "Prepare Nextcloud datadir on tank (post-ZFS-mount)";
+      wantedBy = [ "nextcloud-setup.service" ];
+      before = [ "nextcloud-setup.service" ];
+      after = [ "zfs-mount.service" ];
+      unitConfig.RequiresMountsFor = [ "/tank/personal/nextcloud" ];
+      serviceConfig = {
+        Type = "oneshot";
+        RemainAfterExit = true;
+      };
+      script = ''
+        mkdir -p /tank/personal/nextcloud
+        chown -R nextcloud:nextcloud /tank/personal/nextcloud
+        chmod 0750 /tank/personal/nextcloud
+        # Re-apply tmpfiles rules that landed on the pre-mount filesystem —
+        # in particular the override.config.php symlink that declares
+        # apps_paths (without it, nix-apps/store-apps aren't registered and
+        # `app:enable` fails with "Cannot write into apps directory").
+        ${pkgs.systemd}/bin/systemd-tmpfiles --create --prefix=/tank/personal/nextcloud
+      '';
     };
-    script = ''
-      mkdir -p /tank/personal/nextcloud
-      chown -R nextcloud:nextcloud /tank/personal/nextcloud
-      chmod 0750 /tank/personal/nextcloud
-      # Re-apply tmpfiles rules that landed on the pre-mount filesystem —
-      # in particular the override.config.php symlink that declares
-      # apps_paths (without it, nix-apps/store-apps aren't registered and
-      # `app:enable` fails with "Cannot write into apps directory").
-      ${pkgs.systemd}/bin/systemd-tmpfiles --create --prefix=/tank/personal/nextcloud
-    '';
-  };
 
-  # Register the tailscale hostname as a trusted domain at runtime, since
-  # it's stored in an agenix secret and can't be baked into settings.
-  systemd.services.nextcloud-trusted-domains-tailscale = {
-    description = "Register tailscale hostname as a Nextcloud trusted domain";
-    wantedBy = [ "multi-user.target" ];
-    after = [ "nextcloud-setup.service" ];
-    requires = [ "nextcloud-setup.service" ];
-    serviceConfig = {
-      Type = "oneshot";
-      RemainAfterExit = true;
-      User = "nextcloud";
-      Group = "nextcloud";
-      # Expose the root-owned agenix secret to the nextcloud user via a
-      # per-service credentials dir (only readable by this unit).
-      LoadCredential = "tailscale-hostname:${config.age.secrets.tailscale-hostname.path}";
+    # `occ upgrade` also updates enabled apps from the app store, including the
+    # ones pinned in extraApps. That leaves a second copy in store-apps and PHP
+    # dies mid-upgrade with "Cannot redeclare class ComposerAutoloaderInit...".
+    # Hide the store from this unit only (the web UI keeps it) and drop any
+    # store copies of pinned apps so the nixpkgs versions are used.
+    nextcloud-setup = {
+      # Must be "0": Nextcloud casts this string to bool, so "false" is truthy.
+      environment.NC_appstoreenabled = "0";
+      preStart = ''
+        cd ${config.services.nextcloud.home}/store-apps
+        rm -rf -- ${lib.escapeShellArgs (lib.attrNames config.services.nextcloud.extraApps)}
+      '';
     };
-    script = ''
-      hostname=$(cat "$CREDENTIALS_DIRECTORY/tailscale-hostname")
-      occ=${config.services.nextcloud.occ}/bin/nextcloud-occ
-      $occ config:system:set trusted_domains 4 --value="$hostname"
-      # URL-generation overrides for the tailnet reverse-proxy path.
-      # These pair with overwritecondaddr (set in settings) so they only
-      # apply to requests coming in via 127.0.0.1 (i.e. the nginx proxy),
-      # leaving direct LAN hits at http://server untouched.
-      $occ config:system:set overwritehost --value="$hostname"
-      $occ config:system:set overwrite.cli.url --value="https://$hostname/nextcloud"
-    '';
+
+    # Register the tailscale hostname as a trusted domain at runtime, since
+    # it's stored in an agenix secret and can't be baked into settings.
+    nextcloud-trusted-domains-tailscale = {
+      description = "Register tailscale hostname as a Nextcloud trusted domain";
+      wantedBy = [ "multi-user.target" ];
+      after = [ "nextcloud-setup.service" ];
+      requires = [ "nextcloud-setup.service" ];
+      serviceConfig = {
+        Type = "oneshot";
+        RemainAfterExit = true;
+        User = "nextcloud";
+        Group = "nextcloud";
+        # Expose the root-owned agenix secret to the nextcloud user via a
+        # per-service credentials dir (only readable by this unit).
+        LoadCredential = "tailscale-hostname:${config.age.secrets.tailscale-hostname.path}";
+      };
+      script = ''
+        hostname=$(cat "$CREDENTIALS_DIRECTORY/tailscale-hostname")
+        occ=${config.services.nextcloud.occ}/bin/nextcloud-occ
+        $occ config:system:set trusted_domains 4 --value="$hostname"
+        # URL-generation overrides for the tailnet reverse-proxy path.
+        # These pair with overwritecondaddr (set in settings) so they only
+        # apply to requests coming in via 127.0.0.1 (i.e. the nginx proxy),
+        # leaving direct LAN hits at http://server untouched.
+        $occ config:system:set overwritehost --value="$hostname"
+        $occ config:system:set overwrite.cli.url --value="https://$hostname/nextcloud"
+      '';
+    };
   };
 
   services.nextcloud = {
