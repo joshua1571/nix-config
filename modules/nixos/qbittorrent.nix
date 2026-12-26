@@ -6,13 +6,28 @@ in
   services.qbittorrent = {
     enable = true;
     openFirewall = false;
-    serverConfig.Preferences.WebUI = {
-      # Skip auth for loopback so homepage-dashboard's widget can hit the API
-      # without credentials. Safe because the WebUI only listens on tailscale.
-      LocalHostAuth = false;
-      AuthSubnetWhitelistEnabled = true;
-      AuthSubnetWhitelist = "127.0.0.1/32";
+    serverConfig = {
+      # qBittorrent.conf is regenerated on every start, so a path set in the web
+      # UI does not stick. The built-in default is on the small root disk.
+      BitTorrent.Session.DefaultSavePath = "/tank/media/torrents";
+      Preferences.WebUI = {
+        # Skip auth for loopback so homepage-dashboard's widget can hit the API
+        # without credentials. Safe because the WebUI only listens on tailscale.
+        LocalHostAuth = false;
+        AuthSubnetWhitelistEnabled = true;
+        AuthSubnetWhitelist = "127.0.0.1/32";
+      };
     };
+  };
+
+  # Never start with the pool unmounted: downloads would land on the root disk,
+  # hidden underneath the mountpoint.
+  systemd.services.qbittorrent = {
+    after = [
+      "zfs-mount.service"
+      "media-perms.service"
+    ];
+    unitConfig.AssertPathIsMountPoint = "/tank/media";
   };
 
   users.groups.media = { };
