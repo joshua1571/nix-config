@@ -19,5 +19,13 @@
     })
   ];
 
-  programs.nix-ld.enable = true; # Enable VS Code Server install
+  programs = {
+    nix-ld.enable = true; # Enable VS Code Server install
+
+    # Run AppImages directly (binfmt registers them with the kernel).
+    appimage = {
+      enable = true;
+      binfmt = true;
+    };
+  };
 }
