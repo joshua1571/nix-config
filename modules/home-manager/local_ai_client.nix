@@ -3,8 +3,6 @@
   home.packages = with pkgs; [
     ### Anthropic
     claude-code
-    ### ChatGPT
-    #codex
 
     #nodejs
 
