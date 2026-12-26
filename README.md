@@ -113,7 +113,8 @@ To close drift, ask an agent something like:
 - Game-streaming client (receives from `desktop`)
 - Tailscale (from `common.nix`)
 
-**Networking** — Tailscale client; LAN port 22 (SSH); no extra tailscale-only ports.
+**Networking** — Tailscale client, accepting the homelab subnet route advertised
+by the `unifi` host; LAN port 22 (SSH); no extra tailscale-only ports.
 
 **Secrets** — none directly; inherits `common.nix` / `agenix.nix`.
 

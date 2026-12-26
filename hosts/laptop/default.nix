@@ -52,7 +52,13 @@
 
   hardware.graphics.enable = true;
 
-  services.libinput.enable = true; # enable touchpad
+  services = {
+    libinput.enable = true; # enable touchpad
+
+    # Use the homelab subnet route advertised by the unifi host. Laptop only:
+    # hosts already on that subnet would send local traffic via Tailscale.
+    tailscale.extraSetFlags = [ "--accept-routes" ];
+  };
 
   # This value determines the NixOS release from which the default
   # settings for stateful data, like file locations and database versions
